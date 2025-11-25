@@ -1,0 +1,40 @@
+import os
+import traceback # Biblioteca para rastrear erros detalhados
+from dotenv import load_dotenv
+from langchain_huggingface import HuggingFaceEndpoint
+
+# 1. Carregar ambiente
+load_dotenv()
+
+print("--- 🕵️‍♂️ INICIANDO DIAGNÓSTICO DE CONEXÃO ---")
+
+# 2. Verificar a chave
+token = os.getenv("HUGGINGFACEHUB_API_KEY")
+if not token:
+    print("❌ ERRO: Nenhuma chave encontrada no .env")
+    exit()
+
+print(f"🔑 Chave detectada: {token[:4]}... (Verifique se começa com 'hf_')")
+
+# 3. Tentar conectar com o modelo
+print("⏳ Tentando conectar com o Google Flan-T5...")
+
+try:
+    # Configuração mínima
+    llm = HuggingFaceEndpoint(
+        repo_id="google/flan-t5-large",
+        task="text2text-generation",
+        huggingfacehub_api_token=token
+    )
+    
+    # 4. Tentar uma pergunta simples
+    print("🗣️ Enviando 'Oi' para a IA...")
+    resposta = llm.invoke("Who are you?")
+    
+    print("\n✅ SUCESSO! A API respondeu:")
+    print(f"🤖 Resposta: {resposta}")
+
+except Exception:
+    print("\n❌ FALHA CRÍTICA DETECTADA:")
+    # Isso vai imprimir o erro completo (Traceback) no terminal
+    traceback.print_exc()
